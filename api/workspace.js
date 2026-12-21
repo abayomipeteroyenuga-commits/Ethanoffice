@@ -19,7 +19,7 @@ async function authenticatedUser(req) {
   const header = req.headers.authorization || '';
   const match = /^Bearer\s+(.+)$/i.exec(header);
   if (!match) return null;
-  const options = process.env.NEON_AUTH_BASE_URL ? { issuer: process.env.NEON_AUTH_BASE_URL } : {};
+  const options = process.env.NEON_AUTH_BASE_URL ? { issuer: new URL(process.env.NEON_AUTH_BASE_URL).origin } : {};
   const { payload } = await jwtVerify(match[1], getJwks(), options);
   if (!payload.sub) return null;
   return String(payload.sub);
