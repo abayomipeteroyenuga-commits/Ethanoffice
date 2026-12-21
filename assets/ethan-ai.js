@@ -9,7 +9,12 @@ function activePage(){return document.querySelector('.page.active')?.id||'page-h
 function getContext(){
  const page=activePage();
  if(page==='page-word'){const e=$('#wordEditor');return e?.innerText?.trim().slice(0,10000)||''}
- if(page==='page-excel'){return 'Active spreadsheet cell: '+($('#cellName')?.textContent||'')+'\nCell formula/value: '+($('#formulaBar')?.value||'')}
+ if(page==='page-excel'){
+  const book=window.ethanGetState?.().sheets.find(x=>x.id===window.ethanGetCurrentSheet());
+  const grid=book?.grid||[];
+  const rows=grid.slice(0,30).filter(r=>r.some(v=>String(v??'').trim())).map(r=>r.slice(0,12).join(' | ')).join('\\n');
+  return 'Workbook: '+(book?.title||'')+'\\nSelected cell: '+($('#cellName')?.textContent||'')+'\\nFormula/value: '+($('#formulaBar')?.value||'')+'\\nVisible data sample (rows):\\n'+rows;
+ }
  if(page==='page-presentation'){return 'Presentation slide title: '+($('#slideLiveTitle')?.innerText||$('#slideTitle')?.value||'')+'\nSlide content: '+($('#slideLiveBody')?.innerText||$('#slideBody')?.value||'')}
  return '';
 }
@@ -45,14 +50,14 @@ function mount(){
  panel.innerHTML=`<div class="eai-head"><div><b>✦ Ethan AI</b><small>Private browser-based intelligence</small></div><button class="eai-close" id="eaiClose" aria-label="Close">×</button></div>
  <div class="eai-tools"><select id="eaiModel"><option value="auto">Recommended lightweight model (Qwen 0.5B)</option></select><div class="eai-row"><button id="eaiLoad">Load browser AI</button><button id="eaiContext">Use current document</button></div><div id="eaiStatus">Not loaded. First-time setup downloads model files to this browser.</div><progress id="eaiProgress" max="1" value="0" hidden></progress></div>
  <div id="eaiMessages"><div class="eai-msg assistant">Hello! I can help draft, rewrite, summarize, proofread, explain formulas and plan presentations. Load the browser model to begin. Your prompts and documents stay on this device during AI processing.</div></div>
- <div class="eai-compose"><textarea id="eaiInput" placeholder="Ask Ethan AI to write, explain, summarize or improve something..."></textarea><div class="eai-shortcuts"><button data-prompt="Rewrite the selected text in a clear, professional tone.">Rewrite</button><button data-prompt="Proofread this text and list corrections, then provide a corrected version.">Proofread</button><button data-prompt="Summarize this content into key points.">Summarize</button><button data-prompt="Create a professional outline for a presentation about: ">Slide outline</button><button data-prompt="Suggest an Excel formula for this task: ">Excel formula</button></div><div class="eai-actions"><button id="eaiClear">Clear chat</button><div><button id="eaiUse">Insert into active document</button> <button id="eaiSend">Send ↑</button></div></div></div>`;
+ <div class="eai-compose"><textarea id="eaiInput" placeholder="Ask Ethan AI to write, explain, summarize or improve something..."></textarea><div class="eai-shortcuts"><button data-prompt="Rewrite the selected text in a clear, professional tone.">Rewrite</button><button data-prompt="Proofread this text and list corrections, then provide a corrected version.">Proofread</button><button data-prompt="Summarize this content into key points.">Summarize</button><button data-prompt="Create a professional presentation about the following topic. Return 6 to 8 slides using exactly this format for every slide: SLIDE: Title\\nCONTENT: concise bullet points. No introduction or conclusion outside the slides. Topic: ">Slide outline</button><button data-prompt="Suggest an Excel formula for this task: ">Excel formula</button></div><div class="eai-actions"><button id="eaiClear">Clear chat</button><div><button id="eaiUse">Insert into active document</button> <button id="eaiMakeSlides">Create slides</button> <button id="eaiSend">Send ↑</button></div></div></div>`;
  document.body.append(launch,panel);
  $('#eaiClose').onclick=()=>panel.classList.remove('open');
  $('#eaiLoad').onclick=loadModel;
  $('#eaiSend').onclick=send;
  $('#eaiInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
  $('#eaiContext').onclick=()=>{const c=getContext();if(!c){status('No active document text found. Open Word, Excel or Presentation first.');return}$('#eaiInput').value=($('#eaiInput').value+'\n\n[Document context]\n'+c).trim();status('Current document context added to your prompt.')};
- $('#eaiUse').onclick=insertResult;
+ $('#eaiUse').onclick=insertResult;\n $('#eaiMakeSlides').onclick=createSlidesFromResponse;
  $('#eaiClear').onclick=()=>{history=[];$('#eaiMessages').innerHTML='';status('Chat cleared.')};
  panel.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('#eaiInput').value=b.dataset.prompt+'\n\n'+getContext();$('#eaiInput').focus()});
 }
@@ -86,6 +91,23 @@ async function send(){
   out.textContent=answer;history.push({role:'user',content:prompt},{role:'assistant',content:answer});if(history.length>12)history=history.slice(-12);
  }catch(e){out.textContent='The local model could not complete this request: '+(e?.message||String(e))}
  finally{busy=false;$('#eaiSend').disabled=false;$('#eaiMessages').scrollTop=$('#eaiMessages').scrollHeight}
+}
+function createSlidesFromResponse(){
+ const answer=[...document.querySelectorAll('#eaiMessages .eai-msg.assistant')].map(x=>x.textContent).filter(Boolean).at(-1)||'';
+ if(!answer){status('Ask Ethan AI for a slide outline first.');return}
+ const chunks=answer.split(/(?=^\\s*SLIDE\\s*:\\s*)/im).filter(x=>/^\\s*SLIDE\\s*:/i.test(x));
+ const slides=chunks.map(chunk=>{
+  const title=(chunk.match(/^\\s*SLIDE\\s*:\\s*(.+)$/im)||[])[1]?.trim();
+  const body=(chunk.match(/^\\s*CONTENT\\s*:\\s*([\\s\\S]*?)(?=^\\s*SLIDE\\s*:|$)/im)||[])[1]?.trim();
+  return title?{title:title.replace(/^[-*#]+\\s*/,''),body:(body||'').replace(/^\\s*[-*]\\s*/gm,'• ').slice(0,1800),notes:''}:null;
+ }).filter(Boolean).slice(0,15);
+ if(!slides.length){status('No slide markers found. Use the Slide outline shortcut, then try again.');return}
+ const state=window.ethanGetState?.();if(!state?.presentations){status('Presentation workspace is unavailable.');return}
+ const id='ai-'+Date.now().toString(36);
+ state.presentations.unshift({id,title:slides[0].title||'AI Presentation',slides,theme:'navy',transition:'fade',updated:Date.now()});
+ window.ethanSave?.();$('#ethanAiPanel').classList.remove('open');
+ if(typeof window.openPres==='function')window.openPres(id);
+ status('Created '+slides.length+' slides. Review and save your presentation.');
 }
 function insertResult(){
  const answer=[...document.querySelectorAll('#eaiMessages .eai-msg.assistant')].map(x=>x.textContent).filter(Boolean).at(-1);
