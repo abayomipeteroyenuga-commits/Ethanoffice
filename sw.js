@@ -5,6 +5,8 @@ self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
  const url=new URL(e.request.url);
+ // Never cache authenticated API responses or private user workspace data.
+ if(url.origin===self.location.origin && url.pathname.startsWith('/api/'))return;
  if(e.request.mode==='navigate'){
   const fallback=url.pathname.endsWith('/document-utility.html')||url.pathname.endsWith('document-utility.html')?'./document-utility.html':'./index.html';
   e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(fallback,copy));return r}).catch(()=>caches.match(fallback)));return;
