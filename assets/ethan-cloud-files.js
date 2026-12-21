@@ -41,7 +41,6 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
     refresh();
   }
   async function refresh() {
-    if (busy) return;
     status('Loading your private cloud files…');
     try {
       const data = await request('GET');
