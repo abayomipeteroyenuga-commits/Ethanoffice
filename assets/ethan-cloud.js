@@ -84,21 +84,26 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.3/auth';
       document.getElementById('ecloudResend').style.display=awaitingOtp?'':'none';
     }
     document.getElementById('ecloudToggle').onclick=()=>{mode=mode==='signup'?'signin':'signup';awaitingOtp=false;render();setStatus('');};
-    document.getElementById('ecloudResend').onclick=async()=>{try{await auth.emailOtp.sendVerificationOtp({email:email.value.trim(),type:'email-verification'});setStatus('A new verification code has been sent.');}catch(e){setStatus(e.message||'Could not resend the code.');}};
+    const authData = async (promise, fallback) => { const result = await promise; if (result?.error) throw new Error(result.error.message || result.error.code || fallback); return result?.data; };
+    const cleanOtp = value => String(value || '').replace(/\\D/g, '').slice(0, 6);
+    otp.maxLength=6; otp.pattern='[0-9]{6}'; otp.inputMode='numeric'; otp.autocapitalize='off'; otp.spellcheck=false;
+    otp.addEventListener('input',()=>{const clean=cleanOtp(otp.value);if(otp.value!==clean)otp.value=clean;});
+    otp.addEventListener('paste',event=>{event.preventDefault();const pasted=(event.clipboardData||window.clipboardData).getData('text');otp.value=cleanOtp(pasted);});
+    document.getElementById('ecloudResend').onclick=async()=>{try{await authData(auth.emailOtp.sendVerificationOtp({email:email.value.trim().toLowerCase(),type:'email-verification'}),'Could not send a new verification code.');otp.value='';setStatus('A fresh verification code has been sent. Use this newest code; older codes may no longer work.');}catch(e){setStatus(e.message||'Could not resend the code.');}};
     document.getElementById('ecloudForm').onsubmit=async event=>{
       event.preventDefault(); if(busy)return; busy=true; submit.disabled=true; setStatus('Please wait…');
       try{
         const address=email.value.trim().toLowerCase();
         if(awaitingOtp){
-          await auth.emailOtp.verifyEmail({email:address,otp:otp.value.trim()});
+          const code=cleanOtp(otp.value); if(code.length!==6) throw new Error('Enter the complete 6-digit verification code from your latest email.');\n          await authData(auth.emailOtp.verifyEmail({email:address,otp:code}),'Email verification failed. Request a new code and try again.');
           const session=await auth.getSession();
           if(!session?.data?.session) await auth.signIn.email({email:address,password:pass.value});
           await finishLogin();
         }else if(mode==='signup'){
-          await auth.signUp.email({name:name.value.trim(),email:address,password:pass.value});
+          await authData(auth.signUp.email({name:name.value.trim(),email:address,password:pass.value}),'Account creation failed. Check your details and try again.');
           awaitingOtp=true; render(); setStatus('We sent a verification code to '+address+'. Check your inbox and enter it above.');
         }else{
-          await auth.signIn.email({email:address,password:pass.value,rememberMe:true});
+          await authData(auth.signIn.email({email:address,password:pass.value,rememberMe:true}),'Sign-in failed. Check your email and password.');
           await finishLogin();
         }
       }catch(error){setStatus(error?.message||'Authentication failed. Please check your details and try again.');}
