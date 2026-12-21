@@ -95,11 +95,11 @@ async function send(){
 function createSlidesFromResponse(){
  const answer=[...document.querySelectorAll('#eaiMessages .eai-msg.assistant')].map(x=>x.textContent).filter(Boolean).at(-1)||'';
  if(!answer){status('Ask Ethan AI for a slide outline first.');return}
- const chunks=answer.split(/(?=^\\s*SLIDE\\s*:\\s*)/im).filter(x=>/^\\s*SLIDE\\s*:/i.test(x));
+ const chunks=answer.split(/(?=^\s*SLIDE\s*:\s*)/im).filter(x=>/^\s*SLIDE\s*:/i.test(x));
  const slides=chunks.map(chunk=>{
-  const title=(chunk.match(/^\\s*SLIDE\\s*:\\s*(.+)$/im)||[])[1]?.trim();
-  const body=(chunk.match(/^\\s*CONTENT\\s*:\\s*([\\s\\S]*?)(?=^\\s*SLIDE\\s*:|$)/im)||[])[1]?.trim();
-  return title?{title:title.replace(/^[-*#]+\\s*/,''),body:(body||'').replace(/^\\s*[-*]\\s*/gm,'• ').slice(0,1800),notes:''}:null;
+  const title=(chunk.match(/^\s*SLIDE\s*:\s*(.+)$/im)||[])[1]?.trim();
+  const body=(chunk.match(/^\s*CONTENT\s*:\s*([\s\S]*?)(?=^\s*SLIDE\s*:|$)/im)||[])[1]?.trim();
+  return title?{title:title.replace(/^[-*#]+\s*/,''),body:(body||'').replace(/^\s*[-*]\s*/gm,'• ').slice(0,1800),notes:''}:null;
  }).filter(Boolean).slice(0,15);
  if(!slides.length){status('No slide markers found. Use the Slide outline shortcut, then try again.');return}
  const state=window.ethanGetState?.();if(!state?.presentations){status('Presentation workspace is unavailable.');return}
