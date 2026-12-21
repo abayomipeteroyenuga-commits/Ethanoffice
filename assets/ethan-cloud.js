@@ -25,7 +25,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
     if(document.getElementById('ecloudStyles')) return;
     const style=document.createElement('style'); style.id='ecloudStyles'; style.textContent=`
       #ecloudGate{position:fixed;inset:0;z-index:100000;background:linear-gradient(135deg,#071d3b,#0b3a78 58%,#1764a8);display:grid;place-items:center;padding:18px;font-family:system-ui,sans-serif}
-      #ecloudCard{width:min(440px,100%);background:#fff;color:#172033;border-radius:22px;padding:28px;box-shadow:0 24px 80px #00142b66}
+      #ecloudCard{width:min(900px,100%);background:#fff;color:#172033;border-radius:22px;padding:26px;box-shadow:0 24px 80px #00142b66;display:grid;grid-template-columns:minmax(230px,.82fr) minmax(320px,1.18fr);gap:28px;align-items:center}.ecloudBrand img{width:190px;height:190px;object-fit:contain;display:block;margin:auto}.ecloudBrandCopy h2{margin:9px 0;color:#0b3266}.ecloudBrandCopy p{color:#617087;line-height:1.5}
       #ecloudCard h1{margin:0 0 6px;font-size:25px;color:#0b3266}#ecloudCard p{color:#617087;line-height:1.5}
       #ecloudCard input{width:100%;box-sizing:border-box;padding:13px 14px;margin:6px 0;border:1px solid #d4deeb;border-radius:10px;font:inherit}
       #ecloudSubmit{width:100%;padding:13px;border:0;border-radius:10px;background:#0b3a78;color:white;font-weight:800;font-size:15px;margin-top:10px;cursor:pointer}
@@ -34,7 +34,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
       #ecloudUser{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #d9e3ef;border-radius:9px;background:#fff;color:#17375f;font-size:12px;font-weight:700;max-width:220px}
       #ecloudUser button{border:0;background:#eef4fb;color:#17375f;border-radius:6px;padding:6px 8px;cursor:pointer;font-weight:700}
       #ecloudSync{font-size:11px;color:#64748b;padding:6px 8px}
-      @media(max-width:600px){#ecloudCard{padding:22px}#ecloudUser{max-width:150px}}
+      @media(max-width:680px){#ecloudCard{grid-template-columns:1fr;gap:14px;padding:20px;max-width:480px}.ecloudBrand{display:flex;align-items:center;gap:14px}.ecloudBrand img{width:76px;height:76px}.ecloudBrandCopy{min-width:0}#ecloudUser{max-width:150px}}
     `; document.head.appendChild(style);
   }
   function mountGate() {
@@ -42,8 +42,8 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
     let gate=document.getElementById('ecloudGate');
     if(!gate){ gate=document.createElement('div'); gate.id='ecloudGate';
     gate.innerHTML=`<div id="ecloudCard">
-      <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1764a8">ETHAN DIGITAL ACADEMY</div>
-      <h1 id="ecloudTitle">Welcome to Ethan Office</h1>
+      <div class="ecloudBrand"><img src="assets/icon-512.png" alt="Ethan Office logo"><div class="ecloudBrandCopy"><div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1764a8">ETHAN DIGITAL ACADEMY</div><h2>ETHAN OFFICE</h2><p>Your professional workspace. Create, organise and manage your work in one place.</p></div></div>
+      <div class="ecloudFormSide"><h1 id="ecloudTitle">Welcome to Ethan Office</h1>
       <p id="ecloudIntro">Sign in or create your free Ethan Office account to access your personal workspace across devices.</p>
       <form id="ecloudForm">
         <input id="ecloudName" autocomplete="name" placeholder="Your full name" required>
@@ -54,7 +54,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
       </form>
       <button id="ecloudToggle" class="ecloudLink" type="button">Already have an account? Sign in</button>
       <button id="ecloudResend" class="ecloudLink" type="button" style="display:none">Resend verification code</button>
-      <div id="ecloudMessage" role="status" aria-live="polite">Secure account access powered by Neon.</div>
+      <div id="ecloudMessage" role="status" aria-live="polite">Secure account access powered by Neon.</div></div>
     </div>`;
     document.body.appendChild(gate); }
     if(gate.dataset.authBound==='1') return;
