@@ -21,7 +21,7 @@ function getJwks() {
 async function authenticatedUser(req) {
   const match = /^Bearer\\s+(.+)$/i.exec(req.headers.authorization || '');
   if (!match) return null;
-  const options = process.env.NEON_AUTH_BASE_URL ? { issuer: process.env.NEON_AUTH_BASE_URL } : {};
+  const options = process.env.NEON_AUTH_BASE_URL ? { issuer: new URL(process.env.NEON_AUTH_BASE_URL).origin } : {};
   const { payload } = await jwtVerify(match[1], getJwks(), options);
   return payload.sub ? String(payload.sub) : null;
 }
