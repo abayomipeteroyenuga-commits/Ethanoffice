@@ -1,10 +1,10 @@
 /* Ethan Office private cloud file manager */
-import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
+import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.3/auth';
 
 (() => {
   'use strict';
   const AUTH_URL = 'https://ep-calm-mountain-bh7yk5jv.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth';
-  const auth = createAuthClient(AUTH_URL);
+  const auth = createAuthClient(AUTH_URL, { basePath: '' });
   const $ = (s) => document.querySelector(s);
   const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sizeLabel = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n/1024).toFixed(1) + ' KB' : (n/1048576).toFixed(2) + ' MB';
@@ -12,8 +12,8 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
   let busy = false;
 
   async function getToken() {
-    const result = await auth.token();
-    const value = result?.data?.token;
+    const result = await auth.getSession();
+    const value = result?.data?.session?.token;
     if (!value) throw new Error('Your Ethan Office session has expired. Please sign in again.');
     return value;
   }
