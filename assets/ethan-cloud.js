@@ -56,63 +56,42 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.3/auth';
         <input id="ecloudName" autocomplete="name" placeholder="Your full name" required>
         <input id="ecloudEmail" type="email" autocomplete="email" placeholder="Email address" required>
         <input id="ecloudPassword" type="password" autocomplete="new-password" placeholder="Password (minimum 8 characters)" minlength="8" required>
-        <input id="ecloudOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="Email verification code" style="display:none">
         <button id="ecloudSubmit" type="submit">Create account</button>
       </form>
       <button id="ecloudToggle" class="ecloudLink" type="button">Already have an account? Sign in</button>
-      <button id="ecloudResend" class="ecloudLink" type="button" style="display:none">Resend verification code</button>
       <div id="ecloudMessage" role="status" aria-live="polite">Secure account access powered by Neon.</div></div>
     </div>`;
     document.body.appendChild(gate); }
     if(gate.dataset.authBound==='1') return;
     gate.dataset.authBound='1';
-    let mode='signup', awaitingOtp=false;
-    const name=document.getElementById('ecloudName'), email=document.getElementById('ecloudEmail'), pass=document.getElementById('ecloudPassword'), otp=document.getElementById('ecloudOtp'), submit=document.getElementById('ecloudSubmit');
+    let mode='signup';
+    const name=document.getElementById('ecloudName'), email=document.getElementById('ecloudEmail'), pass=document.getElementById('ecloudPassword'), submit=document.getElementById('ecloudSubmit');
     function render(){
-      document.getElementById('ecloudTitle').textContent=awaitingOtp?'Verify your email':(mode==='signup'?'Create your Ethan Office account':'Sign in to Ethan Office');
-      document.getElementById('ecloudIntro').textContent=awaitingOtp?'Enter the one-time code sent to your email address to activate your account.':'Your personal documents and workspace will be securely associated with your account.';
-      name.style.display=mode==='signup'&&!awaitingOtp?'':'none';
-      name.required=mode==='signup'&&!awaitingOtp;
-      pass.style.display=awaitingOtp?'none':'';
-      pass.required=!awaitingOtp;
-      otp.style.display=awaitingOtp?'':'none';
-      otp.required=awaitingOtp;
+      document.getElementById('ecloudTitle').textContent=mode==='signup'?'Create your Ethan Office account':'Sign in to Ethan Office';
+      document.getElementById('ecloudIntro').textContent='Use your email address and password to access your personal workspace securely across devices.';
+      name.style.display=mode==='signup'?'':'none';
+      name.required=mode==='signup';
+      pass.style.display='';
+      pass.required=true;
       pass.autocomplete=mode==='signup'?'new-password':'current-password';
-      submit.textContent=awaitingOtp?'Verify email':(mode==='signup'?'Create account':'Sign in');
-      document.getElementById('ecloudToggle').style.display=awaitingOtp?'none':'';
+      submit.textContent=mode==='signup'?'Create account':'Sign in';
+      document.getElementById('ecloudToggle').style.display='';
       document.getElementById('ecloudToggle').textContent=mode==='signup'?'Already have an account? Sign in':"New to Ethan Office? Create account";
-      document.getElementById('ecloudResend').style.display=awaitingOtp?'':'none';
     }
-    document.getElementById('ecloudToggle').onclick=()=>{mode=mode==='signup'?'signin':'signup';awaitingOtp=false;render();setStatus('');};
+    document.getElementById('ecloudToggle').onclick=()=>{mode=mode==='signup'?'signin':'signup';render();setStatus('');};
     const authData = async (promise, fallback) => { const result = await promise; if (result?.error) throw new Error(result.error.message || result.error.code || fallback); return result?.data; };
-    const cleanOtp = value => String(value || '').replace(/\\D/g, '').slice(0, 6);
-    otp.maxLength=6; otp.pattern='[0-9]{6}'; otp.inputMode='numeric'; otp.autocapitalize='off'; otp.spellcheck=false;
-    otp.addEventListener('input',()=>{const clean=cleanOtp(otp.value);if(otp.value!==clean)otp.value=clean;});
-    otp.addEventListener('paste',event=>{event.preventDefault();const pasted=(event.clipboardData||window.clipboardData).getData('text');otp.value=cleanOtp(pasted);});
-    document.getElementById('ecloudResend').onclick=async()=>{const resend=document.getElementById('ecloudResend');if(busy)return;busy=true;resend.disabled=true;setStatus('Requesting a fresh verification code…');try{try{await auth.signOut();}catch(_){}await authData(auth.emailOtp.sendVerificationOtp({email:email.value.trim().toLowerCase(),type:'email-verification'}),'Could not send a new verification code.');otp.value='';setStatus('A fresh verification code has been requested for '+email.value.trim()+'. Check Inbox and Spam, and use the newest code.');}catch(e){setStatus((e.message||'Could not resend the code.')+' You can try again shortly.');}finally{busy=false;resend.disabled=false;}};
     document.getElementById('ecloudForm').onsubmit=async event=>{
       event.preventDefault(); if(busy)return; busy=true; submit.disabled=true; setStatus('Please wait…');
       try{
         const address=email.value.trim().toLowerCase();
-        if(awaitingOtp){
-          const code=cleanOtp(otp.value); if(code.length!==6) throw new Error('Enter the complete 6-digit verification code from your latest email.');
-          await authData(auth.emailOtp.verifyEmail({email:address,otp:code}),'Email verification failed. Request a new code and try again.');
-          // Verification can leave a short-lived pre-verification session behind.
-          // Clear it and create a fresh password session only after the email is verified.
-          try{await auth.signOut();}catch(_){}
-          await authData(auth.signIn.email({email:address,password:pass.value,rememberMe:true}),'Your email is verified, but sign-in did not complete. Please sign in with your password.');
-          await finishLogin();
-        }else if(mode==='signup'){
+        if(mode==='signup'){
           try {
             await authData(auth.signUp.email({name:name.value.trim(),email:address,password:pass.value}),'Account creation failed. Check your details and try again.');
-            // Neon sends the first verification code during sign-up. Clear the
-            // unverified temporary session so resend/verify cannot reuse an expired session.
-            try{await auth.signOut();}catch(_){}
-            awaitingOtp=true; render(); setStatus('A verification code has been requested for '+address+'. Check Inbox and Spam. If it does not arrive, use Resend verification code.');
+            await finishLogin();
           } catch (signupError) {
             const message=String(signupError?.message||'');
             if(/already exists|already registered|user already|email.*(taken|registered|exists)|account.*exists/i.test(message)) {
-              mode='signin'; awaitingOtp=false; render();
+              mode='signin'; render();
               setStatus('An account already exists for this email. Sign in with your existing password.');
             } else throw signupError;
           }
