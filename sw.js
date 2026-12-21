@@ -1,5 +1,5 @@
-const CACHE='ethan-office-v49-white-logo';
-const CORE=['./','./index.html','./manifest.webmanifest','./assets/style.css','./assets/app.js','./assets/excel-professional.js','./assets/excel-keyboard.js?v=12','./assets/excel-advanced-sql.js','./assets/ethan-forms.js?v=1','./assets/ethan-ai.js?v=2','./assets/ethan-cloud.js?v=4','./assets/ethan-cloud-files.js?v=2','./assets/icon-96.png','./assets/icon-192.png','./assets/icon-512.png','./assets/ethan-office-logo-white.svg','./document-utility.html','./assets/ethan-documents-logo.png'];
+const CACHE='ethan-office-v50-otp-fix';
+const CORE=['./','./index.html','./manifest.webmanifest','./assets/style.css','./assets/app.js','./assets/excel-professional.js','./assets/excel-keyboard.js?v=12','./assets/excel-advanced-sql.js','./assets/ethan-forms.js?v=1','./assets/ethan-ai.js?v=2','./assets/ethan-cloud.js?v=5','./assets/ethan-cloud-files.js?v=2','./assets/icon-96.png','./assets/icon-192.png','./assets/icon-512.png','./assets/ethan-office-logo-white.svg','./document-utility.html','./assets/ethan-documents-logo.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))])));
 self.addEventListener('fetch',e=>{
