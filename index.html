@@ -1,4 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b3a78"><meta name="color-scheme" content="light"><meta name="description" content="Ethan Office Suite — professional everyday productivity workspace with Word, Excel, Presentation and Ethan Document Utility"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="stylesheet" href="assets/style.css"><title>Ethan Office Suite — Executive Productivity Workspace</title></head><body>
+<style id="ecloudFallbackStyles">
+#ecloudGate{position:fixed;inset:0;z-index:100000;background:linear-gradient(135deg,#071d3b,#0b3a78 58%,#1764a8);display:grid;place-items:center;padding:18px;font-family:system-ui,sans-serif}
+#ecloudCard{width:min(440px,100%);background:#fff;color:#172033;border-radius:22px;padding:28px;box-shadow:0 24px 80px #00142b66}
+#ecloudCard h1{margin:8px 0 6px;font-size:25px;color:#0b3266}#ecloudCard p{color:#617087;line-height:1.5}
+#ecloudCard input{width:100%;box-sizing:border-box;padding:13px 14px;margin:6px 0;border:1px solid #d4deeb;border-radius:10px;font:inherit}
+#ecloudSubmit{width:100%;padding:13px;border:0;border-radius:10px;background:#0b3a78;color:white;font-weight:800;font-size:15px;margin-top:10px;cursor:pointer}
+#ecloudSubmit:disabled{opacity:.55;cursor:wait}.ecloudLink{border:0;background:none;color:#0b4d9c;font-weight:700;cursor:pointer;padding:10px 0}
+#ecloudMessage{min-height:22px;color:#a12a32;font-size:13px;margin-top:10px;overflow-wrap:anywhere}
+</style>
+<div id="ecloudGate" role="dialog" aria-modal="true" aria-labelledby="ecloudTitle">
+ <div id="ecloudCard">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1764a8">ETHAN DIGITAL ACADEMY</div>
+  <h1 id="ecloudTitle">Create your Ethan Office account</h1>
+  <p id="ecloudIntro">Create an account or sign in to access your personal workspace across devices.</p>
+  <form id="ecloudForm">
+   <input id="ecloudName" autocomplete="name" placeholder="Your full name" required>
+   <input id="ecloudEmail" type="email" autocomplete="email" placeholder="Email address" required>
+   <input id="ecloudPassword" type="password" autocomplete="new-password" placeholder="Password (minimum 8 characters)" minlength="8" required>
+   <input id="ecloudOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="Email verification code" style="display:none">
+   <button id="ecloudSubmit" type="submit">Create account</button>
+  </form>
+  <button id="ecloudToggle" class="ecloudLink" type="button">Already have an account? Sign in</button>
+  <button id="ecloudResend" class="ecloudLink" type="button" style="display:none">Resend verification code</button>
+  <div id="ecloudMessage" role="status" aria-live="polite">Loading secure account services…</div>
+ </div>
+</div>
+
 <div class=app><aside class=sidebar id=side><div class=brand><img src="assets/icon-96.png"><div><b>Ethan Office</b><small>Work Smarter Everyday</small></div></div><nav class=nav>
 <button class=active data-page=home><span class=ico>⌂</span>Home</button><div class="navLabel">CREATE</div><button data-page=word><span class=ico>W</span>Ethan Word</button><button data-page=excel><span class=ico>▦</span>Ethan Excel</button><button data-page=presentation><span class=ico>▶</span>Presentation</button><button data-page=documents><span class=ico>DU</span>Document Utility</button><div class="navLabel">ORGANIZE</div><button data-page=notes><span class=ico>✎</span>Notes</button><button data-page=calendar><span class=ico>▣</span>Calendar</button><button data-page=tasks><span class=ico>✓</span>Tasks</button><button data-page=meetings><span class=ico>☷</span>Meetings</button><button data-page=contacts><span class=ico>☻</span>Contacts</button><div class="navLabel">WORKSPACE</div><button data-page=templates><span class=ico>▤</span>Templates</button><button data-page=forms><span class=ico>▤</span>Ethan Forms</button><button data-page=files><span class=ico>▰</span>File Manager</button><button data-page=calculator><span class=ico>＋</span>Calculator</button></nav><div class=sidebar-foot>A product of <b>Ethan Digital Academy</b><br>© 2026 Ethan Digital Academy.<br>All Rights Reserved.<br><span class="versionPill">Executive Suite v24</span></div></aside>
 <main class=main><header class=topbar><button id=menuBtn class=menuBtn aria-label="Open navigation">☰</button><div class="topIdentity"><strong>Professional Workspace</strong><span>My Workspace • AutoSave • Office-ready</span></div><div class=search><span>⌕</span><input id=globalSearch placeholder="Search tools, files and office apps..." aria-label="Search Ethan Office"></div><div class=top-actions><button class="btn topFileBtn" data-page=files title="Open My Office Files">My Files</button><button class=btn onclick="backup()">Backup</button><label class=btn>Restore<input id=restoreInput type=file accept=.json hidden></label></div></header><div class=content>
@@ -79,5 +106,5 @@
 <section id=page-calculator class=page><div class=titleRow><div><h1>Calculator</h1><p>Quick everyday office calculations.</p></div></div><div class="panel calc" style="padding:18px"><input readonly id=calcDisplay class=calcDisplay><div class=calcGrid><button onclick="calcKey('C')">C</button><button onclick="calcKey('(')">(</button><button onclick="calcKey(')')">)</button><button onclick="calcKey('←')">←</button><button onclick="calcKey('7')">7</button><button onclick="calcKey('8')">8</button><button onclick="calcKey('9')">9</button><button onclick="calcKey('/')">/</button><button onclick="calcKey('4')">4</button><button onclick="calcKey('5')">5</button><button onclick="calcKey('6')">6</button><button onclick="calcKey('*')">*</button><button onclick="calcKey('1')">1</button><button onclick="calcKey('2')">2</button><button onclick="calcKey('3')">3</button><button onclick="calcKey('-')">-</button><button onclick="calcKey('0')">0</button><button onclick="calcKey('.')">.</button><button onclick="calcKey('%')">%</button><button onclick="calcKey('+')">+</button><button class=eq onclick="calcKey('=')">=</button></div></div></section>
 <div class=footer>ETHAN OFFICE — Your Complete Everyday Office Suite<br>A Product of Ethan Digital Academy • © 2026 Ethan Digital Academy — All Rights Reserved.</div></div></main></div>
 <div id=modal class=modal><div class=modalbox><div class=titleRow><h2 id=modalTitle></h2><button class=btn onclick="closeModal()">×</button></div><div id=modalContent></div><div style="margin-top:15px;display:flex;justify-content:flex-end;gap:8px"><button class=btn onclick="closeModal()">Cancel</button><button id=modalSave class="btn primary">Save</button></div></div></div><div id=toast class=toast></div><script src="assets/app.js"></script><script src="assets/excel-advanced-sql.js?v=24"></script><script src="assets/ethan-forms.js?v=1"></script><script src="assets/ethan-ai.js?v=2"></script><script>if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');const r2=document.getElementById('restoreInput2');if(r2)r2.onchange=document.getElementById('restoreInput').onchange;</script><script async src="https://track.ethandigitalacademy.org/ethan-analytics.js" data-ethan-app="ethan-office" data-ethan-public-id="cc0b7c5c-c98d-4ec2-b6d2-d0fdbd8a5671"></script>
-<script type="module" src="assets/ethan-cloud.js?v=1"></script><script type="module" src="assets/ethan-cloud-files.js?v=1"></script>
+<script type="module" src="assets/ethan-cloud.js?v=2"></script><script type="module" src="assets/ethan-cloud-files.js?v=2"></script>
 </body></html>
