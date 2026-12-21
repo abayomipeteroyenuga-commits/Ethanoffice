@@ -13,7 +13,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.3/auth';
   const localState = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } };
   const hasLocalWork = data => Object.values(data || {}).some(v => Array.isArray(v) && v.length);
   const setStatus = message => { const el=document.getElementById('ecloudMessage'); if(el) el.textContent=message; };
-  const token = async () => { const value=await auth.getJWTToken(); if(!value) throw new Error('Your secure session token is not available. Sign in again.'); return value; };
+  const token = async () => { const result=await auth.getSession(); const value=result?.data?.session?.token; if(!value) throw new Error('Your secure session token is not available. Sign in again.'); return value; };
   async function api(method, body) {
     const jwt = await token();
     const response = await fetch('/api/workspace', {method,headers:{'Authorization':'Bearer '+jwt,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
@@ -179,7 +179,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.3/auth';
   async function boot(){
     mountGate();
     try{
-      auth=createAuthClient(AUTH_URL);
+      auth=createAuthClient(AUTH_URL, { basePath: '' });
       const result=await auth.getSession();
       if(result?.data?.session && result?.data?.user) await hydrateAndStart(result.data.user);
       else setStatus('Create an account or sign in to continue.');
