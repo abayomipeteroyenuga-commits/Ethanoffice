@@ -89,7 +89,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.3/auth';
     otp.maxLength=6; otp.pattern='[0-9]{6}'; otp.inputMode='numeric'; otp.autocapitalize='off'; otp.spellcheck=false;
     otp.addEventListener('input',()=>{const clean=cleanOtp(otp.value);if(otp.value!==clean)otp.value=clean;});
     otp.addEventListener('paste',event=>{event.preventDefault();const pasted=(event.clipboardData||window.clipboardData).getData('text');otp.value=cleanOtp(pasted);});
-    document.getElementById('ecloudResend').onclick=async()=>{try{await authData(auth.emailOtp.sendVerificationOtp({email:email.value.trim().toLowerCase(),type:'email-verification'}),'Could not send a new verification code.');otp.value='';setStatus('A fresh verification code has been sent. Use this newest code; older codes may no longer work.');}catch(e){setStatus(e.message||'Could not resend the code.');}};
+    document.getElementById('ecloudResend').onclick=async()=>{const resend=document.getElementById('ecloudResend');if(busy)return;busy=true;resend.disabled=true;setStatus('Requesting a fresh verification code…');try{try{await auth.signOut();}catch(_){}await authData(auth.emailOtp.sendVerificationOtp({email:email.value.trim().toLowerCase(),type:'email-verification'}),'Could not send a new verification code.');otp.value='';setStatus('A fresh verification code has been requested for '+email.value.trim()+'. Check Inbox and Spam, and use the newest code.');}catch(e){setStatus((e.message||'Could not resend the code.')+' You can try again shortly.');}finally{busy=false;resend.disabled=false;}};
     document.getElementById('ecloudForm').onsubmit=async event=>{
       event.preventDefault(); if(busy)return; busy=true; submit.disabled=true; setStatus('Please wait…');
       try{
@@ -97,13 +97,18 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.3/auth';
         if(awaitingOtp){
           const code=cleanOtp(otp.value); if(code.length!==6) throw new Error('Enter the complete 6-digit verification code from your latest email.');
           await authData(auth.emailOtp.verifyEmail({email:address,otp:code}),'Email verification failed. Request a new code and try again.');
-          const session=await auth.getSession();
-          if(!session?.data?.session) await auth.signIn.email({email:address,password:pass.value});
+          // Verification can leave a short-lived pre-verification session behind.
+          // Clear it and create a fresh password session only after the email is verified.
+          try{await auth.signOut();}catch(_){}
+          await authData(auth.signIn.email({email:address,password:pass.value,rememberMe:true}),'Your email is verified, but sign-in did not complete. Please sign in with your password.');
           await finishLogin();
         }else if(mode==='signup'){
           try {
             await authData(auth.signUp.email({name:name.value.trim(),email:address,password:pass.value}),'Account creation failed. Check your details and try again.');
-            awaitingOtp=true; render(); setStatus('We sent a verification code to '+address+'. Check your inbox and enter it above.');
+            // Neon sends the first verification code during sign-up. Clear the
+            // unverified temporary session so resend/verify cannot reuse an expired session.
+            try{await auth.signOut();}catch(_){}
+            awaitingOtp=true; render(); setStatus('A verification code has been requested for '+address+'. Check Inbox and Spam. If it does not arrive, use Resend verification code.');
           } catch (signupError) {
             const message=String(signupError?.message||'');
             if(/already exists|already registered|user already|email.*(taken|registered|exists)|account.*exists/i.test(message)) {
