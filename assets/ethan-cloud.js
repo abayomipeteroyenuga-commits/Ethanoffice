@@ -1,5 +1,5 @@
 /* Ethan Office — Neon Managed Better Auth + personal cloud workspace */
-import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
+import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.3/auth';
 
 (() => {
   'use strict';
@@ -13,7 +13,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
   const localState = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } };
   const hasLocalWork = data => Object.values(data || {}).some(v => Array.isArray(v) && v.length);
   const setStatus = message => { const el=document.getElementById('ecloudMessage'); if(el) el.textContent=message; };
-  const token = async () => { const result=await auth.token(); const value=result?.data?.token; if(!value) throw new Error('Your secure session token is not available. Sign in again.'); return value; };
+  const token = async () => { const value=await auth.getJWTToken(); if(!value) throw new Error('Your secure session token is not available. Sign in again.'); return value; };
   async function api(method, body) {
     const jwt = await token();
     const response = await fetch('/api/workspace', {method,headers:{'Authorization':'Bearer '+jwt,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
@@ -49,7 +49,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
     let gate=document.getElementById('ecloudGate');
     if(!gate){ gate=document.createElement('div'); gate.id='ecloudGate';
     gate.innerHTML=`<div id="ecloudCard">
-      <div class="ecloudBrand"><div class="ecloudLogoFrame"><img src="assets/icon-512.png" alt="Official Ethan Office logo"></div><div class="ecloudBrandCopy"><div class="ecloudEyebrow">ETHAN DIGITAL ACADEMY</div><h2>ETHAN OFFICE</h2><p>Your professional workspace. Create, organise and manage your work in one place.</p></div></div>
+      <div class="ecloudBrand"><div class="ecloudLogoFrame"><img src="assets/icon-512.png" alt="Ethan Digital Academy official logo"></div><div class="ecloudBrandCopy"><div class="ecloudEyebrow">ETHAN DIGITAL ACADEMY</div><p>Your professional workspace. Create, organise and manage your work in one place.</p></div></div>
       <div class="ecloudFormSide"><h1 id="ecloudTitle">Welcome to Ethan Office</h1>
       <p id="ecloudIntro">Sign in or create your free Ethan Office account to access your personal workspace across devices.</p>
       <form id="ecloudForm">
