@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b3a78"><meta name="color-scheme" content="light"><meta name="description" content="Ethan Office Suite — professional everyday productivity workspace with Word, Excel, Presentation and Ethan Document Utility"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="stylesheet" href="assets/style.css"><title>Ethan Office Suite — Executive Productivity Workspace</title></head><body>
 <style id="ecloudFallbackStyles">
-#ecloudGate{position:fixed;inset:0;z-index:100000;background:linear-gradient(135deg,#071d3b,#0b3a78 58%,#1764a8);display:grid;place-items:center;padding:18px;font-family:system-ui,sans-serif}
-#ecloudCard{width:min(440px,100%);background:#fff;color:#172033;border-radius:22px;padding:28px;box-shadow:0 24px 80px #00142b66}
-#ecloudCard h1{margin:8px 0 6px;font-size:25px;color:#0b3266}#ecloudCard p{color:#617087;line-height:1.5}
+#ecloudGate{position:fixed;inset:0;z-index:100000;background:linear-gradient(135deg,#071d3b,#0b3a78 58%,#1764a8);display:grid;place-items:center;padding:20px;font-family:system-ui,sans-serif}
+#ecloudCard{width:min(900px,100%);background:#fff;color:#172033;border-radius:22px;padding:26px;box-shadow:0 24px 80px #00142b66;display:grid;grid-template-columns:minmax(230px,.82fr) minmax(320px,1.18fr);gap:28px;align-items:center}
+#ecloudCard h1{margin:0 0 6px;font-size:25px;color:#0b3266}#ecloudCard p{color:#617087;line-height:1.5}
 #ecloudCard input{width:100%;box-sizing:border-box;padding:13px 14px;margin:6px 0;border:1px solid #d4deeb;border-radius:10px;font:inherit}
 #ecloudSubmit{width:100%;padding:13px;border:0;border-radius:10px;background:#0b3a78;color:white;font-weight:800;font-size:15px;margin-top:10px;cursor:pointer}
 #ecloudSubmit:disabled{opacity:.55;cursor:wait}.ecloudLink{border:0;background:none;color:#0b4d9c;font-weight:700;cursor:pointer;padding:10px 0}
@@ -10,8 +10,8 @@
 </style>
 <div id="ecloudGate" role="dialog" aria-modal="true" aria-labelledby="ecloudTitle">
  <div id="ecloudCard">
-  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1764a8">ETHAN DIGITAL ACADEMY</div>
-  <h1 id="ecloudTitle">Create your Ethan Office account</h1>
+  <div class="ecloudBrand"><img src="assets/icon-512.png" alt="Ethan Office logo" style="width:190px;height:190px;object-fit:contain;display:block;margin:auto"><div class="ecloudBrandCopy"><div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1764a8">ETHAN DIGITAL ACADEMY</div><h2 style="margin:9px 0;color:#0b3266">ETHAN OFFICE</h2><p style="color:#617087;line-height:1.5">Your professional workspace. Create, organise and manage your work in one place.</p></div></div>
+  <div class="ecloudFormSide"><h1 id="ecloudTitle">Create your Ethan Office account</h1>
   <p id="ecloudIntro">Create an account or sign in to access your personal workspace across devices.</p>
   <form id="ecloudForm">
    <input id="ecloudName" autocomplete="name" placeholder="Your full name" required>
@@ -22,7 +22,7 @@
   </form>
   <button id="ecloudToggle" class="ecloudLink" type="button">Already have an account? Sign in</button>
   <button id="ecloudResend" class="ecloudLink" type="button" style="display:none">Resend verification code</button>
-  <div id="ecloudMessage" role="status" aria-live="polite">Loading secure account services…</div>
+  <div id="ecloudMessage" role="status" aria-live="polite">Loading secure account services…</div></div>
  </div>
 </div>
 
