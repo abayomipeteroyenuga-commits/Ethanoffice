@@ -5,7 +5,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
   'use strict';
   const AUTH_URL = 'https://ep-calm-mountain-bh7yk5jv.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth';
   const STORE = 'ethanOfficeV1';
-  const auth = createAuthClient(AUTH_URL);
+  let auth = null;
   const defaults = {wordDocs:[],sheets:[],presentations:[],notes:[],events:[],tasks:[],meetings:[],contacts:[],files:[],recents:[]};
   let user = null, syncing = false, syncTimer = null, busy = false;
 
@@ -24,17 +24,24 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
   function mountStyles() {
     if(document.getElementById('ecloudStyles')) return;
     const style=document.createElement('style'); style.id='ecloudStyles'; style.textContent=`
-      #ecloudGate{position:fixed;inset:0;z-index:100000;background:linear-gradient(135deg,#071d3b,#0b3a78 58%,#1764a8);display:grid;place-items:center;padding:18px;font-family:system-ui,sans-serif}
-      #ecloudCard{width:min(900px,100%);background:#fff;color:#172033;border-radius:22px;padding:26px;box-shadow:0 24px 80px #00142b66;display:grid;grid-template-columns:minmax(230px,.82fr) minmax(320px,1.18fr);gap:28px;align-items:center}.ecloudBrand img{width:190px;height:190px;object-fit:contain;display:block;margin:auto}.ecloudBrandCopy h2{margin:9px 0;color:#0b3266}.ecloudBrandCopy p{color:#617087;line-height:1.5}
-      #ecloudCard h1{margin:0 0 6px;font-size:25px;color:#0b3266}#ecloudCard p{color:#617087;line-height:1.5}
-      #ecloudCard input{width:100%;box-sizing:border-box;padding:13px 14px;margin:6px 0;border:1px solid #d4deeb;border-radius:10px;font:inherit}
-      #ecloudSubmit{width:100%;padding:13px;border:0;border-radius:10px;background:#0b3a78;color:white;font-weight:800;font-size:15px;margin-top:10px;cursor:pointer}
-      #ecloudSubmit:disabled{opacity:.55;cursor:wait}.ecloudLink{border:0;background:none;color:#0b4d9c;font-weight:700;cursor:pointer;padding:10px 0}
-      #ecloudMessage{min-height:22px;color:#a12a32;font-size:13px;margin-top:10px;overflow-wrap:anywhere}
+      #ecloudGate{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at 18% 18%,#1d5fa3 0,#0b3a78 42%,#061a34 100%);display:grid;place-items:center;padding:24px;font-family:system-ui,sans-serif}
+      #ecloudCard{width:min(860px,100%);box-sizing:border-box;background:#fff;color:#172033;border:1px solid #e5edf7;border-radius:26px;padding:30px;box-shadow:0 28px 90px #00142b70;display:grid;grid-template-columns:minmax(240px,.88fr) minmax(300px,1.12fr);gap:34px;align-items:center}
+      .ecloudBrand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;padding:20px 18px;border-radius:20px;background:linear-gradient(180deg,#f5f9ff,#fff)}
+      .ecloudLogoFrame{width:156px;height:156px;display:grid;place-items:center;border-radius:28px;background:#fff;border:1px solid #e3ebf5;box-shadow:0 12px 30px #123e7014;padding:12px;box-sizing:border-box}
+      .ecloudBrand img{width:100%;height:100%;object-fit:contain;display:block}
+      .ecloudBrandCopy{max-width:270px}.ecloudBrandCopy .ecloudEyebrow{font-size:11px;font-weight:850;letter-spacing:2px;color:#1764a8}
+      .ecloudBrandCopy h2{margin:8px 0 5px;color:#0b3266;font-size:25px;letter-spacing:.3px}.ecloudBrandCopy p{margin:0;color:#617087;line-height:1.55;font-size:14px}
+      .ecloudFormSide{min-width:0;padding:4px 2px}
+      #ecloudCard h1{margin:0 0 8px;font-size:24px;line-height:1.2;color:#0b3266}#ecloudCard .ecloudFormSide>p{margin:0 0 18px;color:#617087;line-height:1.5;font-size:14px}
+      #ecloudCard input{width:100%;box-sizing:border-box;padding:13px 14px;margin:6px 0;border:1px solid #d4deeb;border-radius:11px;font:inherit;background:#fff}
+      #ecloudCard input:focus{outline:3px solid #dcecff;border-color:#3679c4}
+      #ecloudSubmit{width:100%;padding:13px;border:0;border-radius:11px;background:linear-gradient(90deg,#0b3a78,#1764a8);color:white;font-weight:800;font-size:15px;margin-top:10px;cursor:pointer}
+      #ecloudSubmit:disabled{opacity:.55;cursor:wait}.ecloudLink{border:0;background:none;color:#0b4d9c;font-weight:700;cursor:pointer;padding:10px 0;font-size:13px}
+      #ecloudMessage{min-height:22px;color:#53657d;font-size:12px;margin-top:10px;overflow-wrap:anywhere}
       #ecloudUser{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #d9e3ef;border-radius:9px;background:#fff;color:#17375f;font-size:12px;font-weight:700;max-width:220px}
       #ecloudUser button{border:0;background:#eef4fb;color:#17375f;border-radius:6px;padding:6px 8px;cursor:pointer;font-weight:700}
       #ecloudSync{font-size:11px;color:#64748b;padding:6px 8px}
-      @media(max-width:680px){#ecloudCard{grid-template-columns:1fr;gap:14px;padding:20px;max-width:480px}.ecloudBrand{display:flex;align-items:center;gap:14px}.ecloudBrand img{width:76px;height:76px}.ecloudBrandCopy{min-width:0}#ecloudUser{max-width:150px}}
+      @media(max-width:680px){#ecloudGate{padding:14px;overflow:auto}#ecloudCard{grid-template-columns:1fr;gap:12px;padding:18px;max-width:460px;border-radius:20px}.ecloudBrand{flex-direction:row;text-align:left;justify-content:flex-start;padding:10px 8px;gap:13px}.ecloudLogoFrame{width:76px;height:76px;min-width:76px;border-radius:17px;padding:7px}.ecloudBrandCopy{min-width:0}.ecloudBrandCopy h2{font-size:19px}.ecloudBrandCopy p{font-size:12px}.ecloudBrandCopy .ecloudEyebrow{font-size:9px;letter-spacing:1.2px}#ecloudCard h1{font-size:21px}#ecloudUser{max-width:150px}}
     `; document.head.appendChild(style);
   }
   function mountGate() {
@@ -42,7 +49,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
     let gate=document.getElementById('ecloudGate');
     if(!gate){ gate=document.createElement('div'); gate.id='ecloudGate';
     gate.innerHTML=`<div id="ecloudCard">
-      <div class="ecloudBrand"><img src="assets/icon-512.png" alt="Ethan Office logo"><div class="ecloudBrandCopy"><div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1764a8">ETHAN DIGITAL ACADEMY</div><h2>ETHAN OFFICE</h2><p>Your professional workspace. Create, organise and manage your work in one place.</p></div></div>
+      <div class="ecloudBrand"><div class="ecloudLogoFrame"><img src="assets/icon-512.png" alt="Official Ethan Office logo"></div><div class="ecloudBrandCopy"><div class="ecloudEyebrow">ETHAN DIGITAL ACADEMY</div><h2>ETHAN OFFICE</h2><p>Your professional workspace. Create, organise and manage your work in one place.</p></div></div>
       <div class="ecloudFormSide"><h1 id="ecloudTitle">Welcome to Ethan Office</h1>
       <p id="ecloudIntro">Sign in or create your free Ethan Office account to access your personal workspace across devices.</p>
       <form id="ecloudForm">
@@ -158,6 +165,7 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
   async function boot(){
     mountGate();
     try{
+      auth=createAuthClient(AUTH_URL);
       const result=await auth.getSession();
       if(result?.data?.session && result?.data?.user) await hydrateAndStart(result.data.user);
       else setStatus('Create an account or sign in to continue.');
