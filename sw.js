@@ -1,5 +1,5 @@
-const CACHE='ethan-office-v39-ethan-ai';
-const CORE=['./','./index.html','./manifest.webmanifest','./assets/style.css','./assets/app.js','./assets/excel-professional.js','./assets/excel-keyboard.js?v=12','./assets/excel-advanced-sql.js','./assets/ethan-forms.js?v=1','./assets/ethan-ai.js?v=1','./assets/icon-96.png','./assets/icon-192.png','./assets/icon-512.png','./assets/ethan-office-brand.jpg','./document-utility.html','./assets/ethan-documents-logo.png'];
+const CACHE='ethan-office-v40-ai-slides';
+const CORE=['./','./index.html','./manifest.webmanifest','./assets/style.css','./assets/app.js','./assets/excel-professional.js','./assets/excel-keyboard.js?v=12','./assets/excel-advanced-sql.js','./assets/ethan-forms.js?v=1','./assets/ethan-ai.js?v=2','./assets/icon-96.png','./assets/icon-192.png','./assets/icon-512.png','./assets/ethan-office-brand.jpg','./document-utility.html','./assets/ethan-documents-logo.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))])));
 self.addEventListener('fetch',e=>{
