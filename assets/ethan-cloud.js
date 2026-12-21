@@ -39,8 +39,8 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
   }
   function mountGate() {
     mountStyles();
-    if(document.getElementById('ecloudGate')) return;
-    const gate=document.createElement('div'); gate.id='ecloudGate';
+    let gate=document.getElementById('ecloudGate');
+    if(!gate){ gate=document.createElement('div'); gate.id='ecloudGate';
     gate.innerHTML=`<div id="ecloudCard">
       <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1764a8">ETHAN DIGITAL ACADEMY</div>
       <h1 id="ecloudTitle">Welcome to Ethan Office</h1>
@@ -56,7 +56,9 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.9.0/auth';
       <button id="ecloudResend" class="ecloudLink" type="button" style="display:none">Resend verification code</button>
       <div id="ecloudMessage" role="status" aria-live="polite">Secure account access powered by Neon.</div>
     </div>`;
-    document.body.appendChild(gate);
+    document.body.appendChild(gate); }
+    if(gate.dataset.authBound==='1') return;
+    gate.dataset.authBound='1';
     let mode='signup', awaitingOtp=false;
     const name=document.getElementById('ecloudName'), email=document.getElementById('ecloudEmail'), pass=document.getElementById('ecloudPassword'), otp=document.getElementById('ecloudOtp'), submit=document.getElementById('ecloudSubmit');
     function render(){
