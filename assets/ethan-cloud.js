@@ -95,7 +95,8 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.3/auth';
       try{
         const address=email.value.trim().toLowerCase();
         if(awaitingOtp){
-          const code=cleanOtp(otp.value); if(code.length!==6) throw new Error('Enter the complete 6-digit verification code from your latest email.');\n          await authData(auth.emailOtp.verifyEmail({email:address,otp:code}),'Email verification failed. Request a new code and try again.');
+          const code=cleanOtp(otp.value); if(code.length!==6) throw new Error('Enter the complete 6-digit verification code from your latest email.');
+          await authData(auth.emailOtp.verifyEmail({email:address,otp:code}),'Email verification failed. Request a new code and try again.');
           const session=await auth.getSession();
           if(!session?.data?.session) await auth.signIn.email({email:address,password:pass.value});
           await finishLogin();
