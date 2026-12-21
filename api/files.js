@@ -1,6 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { put, list, del, get } from '@vercel/blob';
+import { put, del, get } from '@vercel/blob';
 import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 
@@ -44,7 +44,7 @@ export default async function handler(req, res) {
       if (!rows.length) return sendError(res, 404, 'Cloud file not found.');
       const row = rows[0];
       const blob = await get(row.blob_url, { access: 'private' });
-      if (!blob || blob.status !== 200 || !blob.stream) return sendError(res, 502, 'The private file could not be retrieved.');
+      if (!blob || blob.statusCode !== 200 || !blob.stream) return sendError(res, 502, 'The private file could not be retrieved.');
       res.status(200);
       res.setHeader('Content-Type', row.content_type || 'application/octet-stream');
       res.setHeader('Content-Length', String(row.size_bytes));
