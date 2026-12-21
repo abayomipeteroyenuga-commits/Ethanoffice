@@ -101,8 +101,16 @@ import { createAuthClient } from 'https://esm.sh/@neon/neon-js@0.10.3/auth';
           if(!session?.data?.session) await auth.signIn.email({email:address,password:pass.value});
           await finishLogin();
         }else if(mode==='signup'){
-          await authData(auth.signUp.email({name:name.value.trim(),email:address,password:pass.value}),'Account creation failed. Check your details and try again.');
-          awaitingOtp=true; render(); setStatus('We sent a verification code to '+address+'. Check your inbox and enter it above.');
+          try {
+            await authData(auth.signUp.email({name:name.value.trim(),email:address,password:pass.value}),'Account creation failed. Check your details and try again.');
+            awaitingOtp=true; render(); setStatus('We sent a verification code to '+address+'. Check your inbox and enter it above.');
+          } catch (signupError) {
+            const message=String(signupError?.message||'');
+            if(/already exists|already registered|user already|email.*(taken|registered|exists)|account.*exists/i.test(message)) {
+              mode='signin'; awaitingOtp=false; render();
+              setStatus('An account already exists for this email. Sign in with your existing password.');
+            } else throw signupError;
+          }
         }else{
           await authData(auth.signIn.email({email:address,password:pass.value,rememberMe:true}),'Sign-in failed. Check your email and password.');
           await finishLogin();
