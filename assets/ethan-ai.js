@@ -46,6 +46,9 @@ function mount(){
  document.head.appendChild(css);
  const launch=document.createElement('button');launch.id='ethanAiLauncher';launch.textContent='✦ Ethan AI';launch.setAttribute('aria-label','Open Ethan AI assistant');
  launch.onclick=()=>$('#ethanAiPanel').classList.toggle('open');
+ const openAssistant=()=>{panel.classList.add('open');$('#eaiInput')?.focus()};
+ $('#ethanAiNav')?.addEventListener('click',openAssistant);
+ $('#ethanAiHome')?.addEventListener('click',openAssistant);
  const panel=document.createElement('section');panel.id='ethanAiPanel';panel.setAttribute('aria-label','Ethan AI Assistant');
  panel.innerHTML=`<div class="eai-head"><div><b>✦ Ethan AI</b><small>Private browser-based intelligence</small></div><button class="eai-close" id="eaiClose" aria-label="Close">×</button></div>
  <div class="eai-tools"><select id="eaiModel"><option value="auto">Recommended lightweight model (Qwen 0.5B)</option></select><div class="eai-row"><button id="eaiLoad">Load browser AI</button><button id="eaiContext">Use current document</button></div><div id="eaiStatus">Not loaded. First-time setup downloads model files to this browser.</div><progress id="eaiProgress" max="1" value="0" hidden></progress></div>
