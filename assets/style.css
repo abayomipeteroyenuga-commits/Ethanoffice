@@ -168,3 +168,22 @@ body{overflow-x:hidden}
 .ethanWordTOC .toc-refresh{margin-top:12px;padding:6px 10px;border:1px solid #c8d8eb;border-radius:7px;background:#fff;color:#174f8d;font-weight:700;cursor:pointer}
 .ethanPageField{white-space:nowrap;font-size:10pt;color:#555}
 @media print{.ethanWordTOC .toc-refresh{display:none}.ethanWordTOC{background:#fff;border-color:#bbb}}
+
+/* Ethan Word v6 — page decoration and editorial theme polish */
+.wordPage{isolation:isolate}
+.wordPage>.ethanWordWatermark{position:absolute;z-index:0;top:42%;left:5%;width:90%;text-align:center;transform:rotate(-32deg);font-size:clamp(34px,5vw,68px);font-weight:800;letter-spacing:.12em;color:rgba(90,105,125,.12);pointer-events:none;user-select:none;overflow-wrap:anywhere}
+.wordPage>.wordHeader,.wordPage>.editor,.wordPage>.wordFooter{position:relative;z-index:1}
+.wordPage .editor.wordThemeProfessional{font-family:Aptos,Calibri,Arial,sans-serif}
+.wordPage .editor.wordThemeProfessional h1{font-size:25pt;line-height:1.15;margin:0 0 18px;color:#163f78}
+.wordPage .editor.wordThemeProfessional h2{font-size:16pt;margin:22px 0 9px;color:#245b91;border-bottom:1px solid #d9e4f0;padding-bottom:5px}
+.wordPage .editor.wordThemeClassic{font-family:Georgia,'Times New Roman',serif;line-height:1.7}
+.wordPage .editor.wordThemeClassic h1{font-family:Georgia,serif;text-align:center;font-size:24pt}
+.wordPage .editor.wordThemeModern{font-family:Inter,Arial,sans-serif;line-height:1.55}
+.wordPage .editor.wordThemeModern h1{font-size:28pt;letter-spacing:-.04em;color:#0b3266}
+.wordPage .editor.wordThemeModern h2{font-size:17pt;color:#1764a8}
+.wordRibbonPanel[data-wordpanel=design],.wordRibbonPanel[data-wordpanel=mailings]{align-items:stretch}
+@media print{
+ .wordPage>.ethanWordWatermark{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .wordPage{box-shadow:none!important;margin:0 auto!important}
+ .wordPage .pageBreak{break-after:page;border:0;height:0;margin:0}
+}
