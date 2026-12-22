@@ -1084,3 +1084,46 @@ window.ethanGetCurrentSheet=function(){return currentSheet};
 window.ethanSave=function(){DB.save()};
 /* Load Ethan Excel Professional v20 extension. */
 (function(){var s=document.createElement('script');s.src='assets/excel-professional.js?v=24';s.onload=function(){var k=document.createElement('script');k.src='assets/excel-keyboard.js?v=12';document.body.appendChild(k)};document.body.appendChild(s)})();
+
+
+// ===== Ethan Word v5: professional header/footer, page fields and refreshable TOC =====
+(function(){
+'use strict';
+const $w=id=>document.getElementById(id);
+const escW=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function doc(){return window.currentWordDoc?.()}
+function persist(){if(!doc())return;window.autoSaveWord?.()}
+function headingRows(){
+ const editor=$w('wordEditor'); if(!editor)return [];
+ return [...editor.querySelectorAll('h1,h2,h3')].filter(h=>h.innerText.trim()).map((h,i)=>{
+  if(!h.id)h.id='ethan-heading-'+(i+1)+'-'+Math.random().toString(36).slice(2,7);
+  return {id:h.id,text:h.innerText.trim(),level:Number(h.tagName.slice(1))};
+ });
+}
+window.wordFocusHeader=()=>{$w('wordHeader')?.focus();window.toast?.('Edit the repeating document header here.')};
+window.wordFocusFooter=()=>{$w('wordFooter')?.focus();window.toast?.('Edit the repeating document footer here.')};
+window.wordAddPageNumber=(where='footer')=>{
+ const el=$w(where==='header'?'wordHeader':'wordFooter');if(!el)return;
+ const field='<span class="ethanPageField" data-word-field="PAGE"><span style="font-size:10pt;color:#555">Page </span><span style="mso-field-code:PAGE">1</span></span>';
+ el.insertAdjacentHTML('beforeend',(el.innerHTML.trim()?' &nbsp; | &nbsp; ':'')+field);
+ el.focus();persist();window.toast?.('Page number field added. It is retained in Word export.');
+};
+window.wordInsertTOC=()=>{
+ const rows=headingRows();if(!rows.length){window.toast?.('Apply Heading 1 or Heading 2 styles to your document first.');return}
+ const html='<div class="ethanWordTOC" contenteditable="false" data-ethan-toc="true"><h2>Table of Contents</h2><ol>'+rows.map(r=>'<li class="toc-level-'+r.level+'"><a href="#'+escW(r.id)+'">'+escW(r.text)+'</a></li>').join('')+'</ol><button type="button" class="toc-refresh" onclick="wordRefreshTOC()">Refresh table of contents</button></div><p><br></p>';
+ document.execCommand('insertHTML',false,html);persist();window.toast?.('Table of contents inserted.');
+};
+window.wordRefreshTOC=()=>{
+ const rows=headingRows(),editor=$w('wordEditor');if(!rows.length){window.toast?.('Add document headings before refreshing.');return}
+ const existing=editor?.querySelector('[data-ethan-toc="true"]');
+ if(!existing){window.wordInsertTOC();return}
+ existing.innerHTML='<h2>Table of Contents</h2><ol>'+rows.map(r=>'<li class="toc-level-'+r.level+'"><a href="#'+escW(r.id)+'">'+escW(r.text)+'</a></li>').join('')+'</ol><button type="button" class="toc-refresh" onclick="wordRefreshTOC()">Refresh table of contents</button>';
+ persist();window.toast?.('Table of contents refreshed.');
+};
+// Keep header/footer changes in the saved document metadata, including older documents.
+['wordHeader','wordFooter'].forEach(id=>{const el=$w(id);if(el&&!el.dataset.ethanV5Bound){el.dataset.ethanV5Bound='1';el.addEventListener('input',()=>{const d=doc();if(d){d.header=$w('wordHeader').innerHTML;d.footer=$w('wordFooter').innerHTML;d.page=d.page||{};d.page.header=d.header;d.page.footer=d.footer}persist()})}});
+const oldOpen=window.openWord;
+window.openWord=function(id){oldOpen(id);const d=doc();if(d){$w('wordHeader').innerHTML=d.header||d.page?.header||'';$w('wordFooter').innerHTML=d.footer||d.page?.footer||''}};
+const oldSave=window.saveWord;
+window.saveWord=function(quiet){const d=doc();if(d){d.header=$w('wordHeader')?.innerHTML||'';d.footer=$w('wordFooter')?.innerHTML||'';d.page=d.page||{};d.page.header=d.header;d.page.footer=d.footer}return oldSave(quiet)};
+})();
