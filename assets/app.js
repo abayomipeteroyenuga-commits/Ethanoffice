@@ -1153,3 +1153,34 @@ window.saveWord=function(quiet){const d=doc();if(d){d.header=$w('wordHeader')?.i
  window.openWord=function(id){oldOpen?.(id);applyDecorations()};
  window.addEventListener('DOMContentLoaded',applyDecorations);
 })();
+
+
+/* Ethan Word v7 — practical table editing controls */
+(function(){
+  const $=s=>document.querySelector(s);
+  let activeCell=null;
+  function editor(){return $('#wordEditor')}
+  function tableCell(){if(activeCell&&activeCell.isConnected)return activeCell;return null}
+  function table(){return tableCell()?.closest('table')||null}
+  function finish(){window.autoSaveWord?.();window.updateWordStats?.()}
+  function setCell(cell){activeCell=cell;document.querySelectorAll('#wordEditor td,#wordEditor th').forEach(x=>x.classList.toggle('ethan-cell-active',x===cell))}
+  function insertRow(where){const c=tableCell(),t=table();if(!c||!t)return window.toast?.('Click inside a table cell first.');const tr=c.parentElement,idx=tr.rowIndex+(where==='below'?1:0),nr=t.insertRow(idx);for(let i=0;i<tr.cells.length;i++){const tag=tr.cells[i].tagName.toLowerCase()==='th'?'th':'td',cell=nr.insertCell();if(tag==='th'){const th=document.createElement('th');th.innerHTML='&nbsp;';nr.replaceChild(th,cell)}else cell.innerHTML='&nbsp;'}setCell(nr.cells[Math.min(c.cellIndex,nr.cells.length-1)]);finish()}
+  function insertCol(where){const c=tableCell(),t=table();if(!c||!t)return window.toast?.('Click inside a table cell first.');const idx=c.cellIndex+(where==='right'?1:0);[...t.rows].forEach(r=>{const cell=r.insertCell(idx);cell.innerHTML='&nbsp;';cell.style.padding='7px';if(r.rowIndex===0&&t.tHead){const th=document.createElement('th');th.innerHTML='&nbsp;';r.replaceChild(th,cell)}});setCell(t.rows[c.parentElement.rowIndex].cells[idx]);finish()}
+  function deleteRow(){const c=tableCell(),t=table();if(!c||!t)return window.toast?.('Click inside a table cell first.');const row=c.parentElement;row.remove();activeCell=null;if(!t.rows.length)t.remove();finish()}
+  function deleteCol(){const c=tableCell(),t=table();if(!c||!t)return window.toast?.('Click inside a table cell first.');const idx=c.cellIndex;[...t.rows].forEach(r=>r.cells[idx]?.remove());if(!t.rows.length||!t.rows[0].cells.length)t.remove();activeCell=null;finish()}
+  window.wordTableHeader=function(){const t=table();if(!t)return window.toast?.('Click inside a table first.');let head=t.tHead;if(head){const rows=[...head.rows];rows.forEach(r=>{const nr=t.insertRow(t.tBodies[0]?.rows.length||t.rows.length);[...r.cells].forEach(c=>{const td=nr.insertCell();td.innerHTML=c.innerHTML})});head.remove()}else{const first=t.rows[0];if(!first)return;head=t.createTHead();const hr=head.insertRow();[...first.cells].forEach(c=>{const th=document.createElement('th');th.innerHTML=c.innerHTML;hr.appendChild(th)});first.remove()}finish();window.toast?.('Header row updated')};
+  window.wordTableShade=function(color){const c=tableCell();if(!c)return window.toast?.('Select a table cell first.');c.style.backgroundColor=color;finish()};
+  window.wordTableStyle=function(){const t=table();if(!t)return window.toast?.('Click inside a table first.');t.style.borderCollapse='collapse';t.style.width='100%';t.querySelectorAll('td,th').forEach((c,i)=>{c.style.border='1px solid #aeb9c8';c.style.padding='8px';if(c.tagName==='TH'){c.style.background='#eaf1f8';c.style.fontWeight='700'}});finish();window.toast?.('Clean table style applied')};
+  window.wordTableDelete=function(){const t=table();if(!t)return window.toast?.('Click inside a table first.');t.remove();activeCell=null;finish()};
+  window.wordTableInsertRowAbove=()=>insertRow('above');window.wordTableInsertRowBelow=()=>insertRow('below');
+  window.wordTableInsertColLeft=()=>insertCol('left');window.wordTableInsertColRight=()=>insertCol('right');
+  window.wordTableDeleteRow=deleteRow;window.wordTableDeleteCol=deleteCol;
+  window.wordInsertTable=function(){const rows=Math.max(1,Math.min(30,Number(prompt('Number of rows','3'))||3)),cols=Math.max(1,Math.min(12,Number(prompt('Number of columns','3'))||3));let html='<table style="border-collapse:collapse;width:100%"><thead><tr>';for(let j=0;j<cols;j++)html+='<th style="border:1px solid #aeb9c8;background:#eaf1f8;padding:8px">Heading</th>';html+='</tr></thead><tbody>';for(let i=1;i<rows;i++){html+='<tr>';for(let j=0;j<cols;j++)html+='<td style="border:1px solid #aeb9c8;padding:8px">&nbsp;</td>';html+='</tr>'}html+='</tbody></table><p><br></p>';editor()?.focus();document.execCommand('insertHTML',false,html);finish()};
+  function install(){const ed=editor(),tb=$('#wordWorkspace .toolbar');if(!ed||!tb||$('#wordTableTools'))return;
+    ed.addEventListener('click',e=>{const c=e.target.closest('td,th');if(c&&ed.contains(c))setCell(c)});
+    const bar=document.createElement('span');bar.id='wordTableTools';bar.className='wordTableTools';bar.innerHTML='<b>Table</b><button type="button" onclick="wordTableInsertRowAbove()">Row ↑</button><button type="button" onclick="wordTableInsertRowBelow()">Row ↓</button><button type="button" onclick="wordTableInsertColLeft()">Col ←</button><button type="button" onclick="wordTableInsertColRight()">Col →</button><button type="button" onclick="wordTableDeleteRow()">Delete row</button><button type="button" onclick="wordTableDeleteCol()">Delete col</button><button type="button" onclick="wordTableHeader()">Header row</button><button type="button" onclick="wordTableStyle()">Format table</button><input aria-label="Cell shading" type="color" value="#fff2cc" onchange="wordTableShade(this.value)"><button type="button" onclick="wordTableDelete()">Delete table</button>';
+    tb.appendChild(bar);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+  setTimeout(install,500);
+})();
