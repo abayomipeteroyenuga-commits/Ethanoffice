@@ -1,5 +1,5 @@
-const CACHE='ethan-office-v61-ethan-word-docx';
-const CORE=['./','./index.html','./manifest.webmanifest','./assets/style.css','./assets/app.js','./assets/app.js?v=7','./assets/word-docx.js?v=1','./assets/excel-professional.js','./assets/excel-keyboard.js?v=12','./assets/excel-advanced-sql.js','./assets/ethan-forms.js?v=1','./assets/ethan-ai.js?v=5','./assets/ethan-cloud.js?v=9','./assets/ethan-cloud-files.js?v=3','./assets/icon-96.png','./assets/icon-192.png','./assets/icon-512.png','./assets/ethan-office-logo-white.svg','./document-utility.html','./assets/ethan-documents-logo.png'];
+const CACHE='ethan-office-v62-ethan-word-docx-fix';
+const CORE=['./','./index.html','./manifest.webmanifest','./assets/style.css','./assets/app.js','./assets/app.js?v=7','./assets/word-docx.js?v=2','./assets/excel-professional.js','./assets/excel-keyboard.js?v=12','./assets/excel-advanced-sql.js','./assets/ethan-forms.js?v=1','./assets/ethan-ai.js?v=5','./assets/ethan-cloud.js?v=9','./assets/ethan-cloud-files.js?v=3','./assets/icon-96.png','./assets/icon-192.png','./assets/icon-512.png','./assets/ethan-office-logo-white.svg','./document-utility.html','./assets/ethan-documents-logo.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))])));
 self.addEventListener('fetch',e=>{
