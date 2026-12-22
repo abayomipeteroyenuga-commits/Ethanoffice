@@ -1127,3 +1127,29 @@ window.openWord=function(id){oldOpen(id);const d=doc();if(d){$w('wordHeader').in
 const oldSave=window.saveWord;
 window.saveWord=function(quiet){const d=doc();if(d){d.header=$w('wordHeader')?.innerHTML||'';d.footer=$w('wordFooter')?.innerHTML||'';d.page=d.page||{};d.page.header=d.header;d.page.footer=d.footer}return oldSave(quiet)};
 })();
+
+
+// Ethan Word v6: apply page border and watermark to the live document canvas.
+(function(){
+ 'use strict';
+ const originalApply=window.applyWordPage;
+ function applyDecorations(){
+  const d=window.currentWordDoc?.(),page=document.getElementById('wordPage');
+  if(!d||!page)return;
+  const meta=d.page||{},border=meta.pageBorder||'none';
+  page.style.border=border==='box'?'1px solid #52647a':border==='shadow'?'2px solid #52647a':'0';
+  page.style.boxShadow=border==='shadow'?'0 0 0 5px rgba(25,55,90,.12),0 6px 22px rgba(20,35,55,.18)':'0 6px 22px rgba(20,35,55,.18)';
+  let mark=page.querySelector(':scope > .ethanWordWatermark');
+  if(meta.watermark){
+   if(!mark){mark=document.createElement('div');mark.className='ethanWordWatermark';mark.setAttribute('aria-hidden','true');page.appendChild(mark)}
+   mark.textContent=meta.watermark;
+  }else if(mark)mark.remove();
+ }
+ window.applyWordPage=function(){originalApply?.();applyDecorations()};
+ window.wordPageBorders=function(value){const d=window.currentWordDoc?.();if(!d)return;d.page=d.page||{};d.page.pageBorder=value;window.applyWordPage();window.autoSaveWord?.();window.toast?.(value==='none'?'Page border removed':'Page border applied')};
+ const oldWatermark=window.wordWatermark;
+ window.wordWatermark=function(){oldWatermark?.();setTimeout(applyDecorations,0)};
+ const oldOpen=window.openWord;
+ window.openWord=function(id){oldOpen?.(id);applyDecorations()};
+ window.addEventListener('DOMContentLoaded',applyDecorations);
+})();
