@@ -57,7 +57,8 @@ function mount(){
  $('#eaiSend').onclick=send;
  $('#eaiInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
  $('#eaiContext').onclick=()=>{const c=getContext();if(!c){status('No active document text found. Open Word, Excel or Presentation first.');return}$('#eaiInput').value=($('#eaiInput').value+'\n\n[Document context]\n'+c).trim();status('Current document context added to your prompt.')};
- $('#eaiUse').onclick=insertResult;\n $('#eaiMakeSlides').onclick=createSlidesFromResponse;
+ $('#eaiUse').onclick=insertResult;
+ $('#eaiMakeSlides').onclick=createSlidesFromResponse;
  $('#eaiClear').onclick=()=>{history=[];$('#eaiMessages').innerHTML='';status('Chat cleared.')};
  panel.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('#eaiInput').value=b.dataset.prompt+'\n\n'+getContext();$('#eaiInput').focus()});
 }
