@@ -51,12 +51,14 @@ function mount(){
  $('#ethanAiHome')?.addEventListener('click',openAssistant);
  const panel=document.createElement('section');panel.id='ethanAiPanel';panel.setAttribute('aria-label','Ethan AI Assistant');
  panel.innerHTML=`<div class="eai-head"><div><b>✦ Ethan AI</b><small>Private browser-based intelligence</small></div><button class="eai-close" id="eaiClose" aria-label="Close">×</button></div>
- <div class="eai-tools"><select id="eaiModel"><option value="auto">Recommended lightweight model (Qwen 0.5B)</option></select><div class="eai-row"><button id="eaiLoad">Load browser AI</button><button id="eaiContext">Use current document</button></div><div id="eaiStatus">Not loaded. First-time setup downloads model files to this browser.</div><progress id="eaiProgress" max="1" value="0" hidden></progress></div>
+ <div class="eai-tools"><select id="eaiModel"><option value="auto">Recommended lightweight model (Qwen 0.5B)</option></select><div class="eai-row"><button id="eaiLoad">Load browser AI</button><button id="eaiContext">Use current document</button></div><div class="eai-row" style="margin-top:7px"><button id="eaiUploadBtn" type="button">＋ Upload document</button><input id="eaiUpload" type="file" accept=".pdf,.docx,.xlsx,.xls,.pptx,.txt,.csv" multiple hidden></div><div id="eaiUploadStatus" style="font-size:11px;color:#52647a;margin-top:6px">Add PDF, Word, Excel, PowerPoint, TXT or CSV files for analysis (up to 15 MB each).</div><div id="eaiStatus">Not loaded. First-time setup downloads model files to this browser.</div><progress id="eaiProgress" max="1" value="0" hidden></progress></div>
  <div id="eaiMessages"><div class="eai-msg assistant">Hello! I can help draft, rewrite, summarize, proofread, explain formulas and plan presentations. Load the browser model to begin. Your prompts and documents stay on this device during AI processing.</div></div>
  <div class="eai-compose"><textarea id="eaiInput" placeholder="Ask Ethan AI to write, explain, summarize or improve something..."></textarea><div class="eai-shortcuts"><button data-prompt="Rewrite the selected text in a clear, professional tone.">Rewrite</button><button data-prompt="Proofread this text and list corrections, then provide a corrected version.">Proofread</button><button data-prompt="Summarize this content into key points.">Summarize</button><button data-prompt="Create a professional presentation about the following topic. Return 6 to 8 slides using exactly this format for every slide: SLIDE: Title\\nCONTENT: concise bullet points. No introduction or conclusion outside the slides. Topic: ">Slide outline</button><button data-prompt="Suggest an Excel formula for this task: ">Excel formula</button></div><div class="eai-actions"><button id="eaiClear">Clear chat</button><div><button id="eaiUse">Insert into active document</button> <button id="eaiMakeSlides">Create slides</button> <button id="eaiSend">Send ↑</button></div></div></div>`;
  document.body.append(launch,panel);
  $('#eaiClose').onclick=()=>panel.classList.remove('open');
  $('#eaiLoad').onclick=loadModel;
+ $('#eaiUploadBtn').onclick=()=>$('#eaiUpload').click();
+ $('#eaiUpload').addEventListener('change',handleUploads);
  $('#eaiSend').onclick=send;
  $('#eaiInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
  $('#eaiContext').onclick=()=>{const c=getContext();if(!c){status('No active document text found. Open Word, Excel or Presentation first.');return}$('#eaiInput').value=($('#eaiInput').value+'\n\n[Document context]\n'+c).trim();status('Current document context added to your prompt.')};
@@ -64,6 +66,43 @@ function mount(){
  $('#eaiMakeSlides').onclick=createSlidesFromResponse;
  $('#eaiClear').onclick=()=>{history=[];$('#eaiMessages').innerHTML='';status('Chat cleared.')};
  panel.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('#eaiInput').value=b.dataset.prompt+'\n\n'+getContext();$('#eaiInput').focus()});
+}
+async function handleUploads(event){
+ const files=[...(event.target.files||[])];if(!files.length)return;
+ const statusEl=$('#eaiUploadStatus');statusEl.textContent='Reading '+files.length+' file(s)…';
+ const parts=[];
+ for(const file of files){
+  try{
+   if(file.size>15*1024*1024)throw new Error('File exceeds the 15 MB limit.');
+   const ext=file.name.split('.').pop().toLowerCase();let extracted='';
+   if(ext==='txt'||ext==='csv'){extracted=await file.text()}
+   else if(ext==='pdf'){
+    const pdfjs=await import('https://esm.sh/pdfjs-dist@4.10.38/legacy/build/pdf.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc='https://unpkg.com/pdfjs-dist@4.10.38/legacy/build/pdf.worker.mjs';
+    const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;const pages=[];
+    for(let p=1;p<=Math.min(pdf.numPages,60);p++){const page=await pdf.getPage(p);const content=await page.getTextContent();pages.push(content.items.map(x=>x.str||'').join(' '))}
+    extracted=pages.join('\n\n');
+   }else if(ext==='docx'){
+    const mammoth=await import('https://esm.sh/mammoth@1.9.0/mammoth.browser');
+    const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});extracted=result.value||'';
+   }else if(ext==='xlsx'||ext==='xls'){
+    const XLSX=await import('https://esm.sh/xlsx@0.18.5');
+    const book=XLSX.read(await file.arrayBuffer(),{type:'array'});extracted=book.SheetNames.map(name=>'SHEET: '+name+'\n'+XLSX.utils.sheet_to_csv(book.Sheets[name])).join('\n\n');
+   }else if(ext==='pptx'){
+    const JSZip=(await import('https://esm.sh/jszip@3.10.1')).default;
+    const zip=await JSZip.loadAsync(await file.arrayBuffer());const names=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/)[1])-Number(b.match(/slide(\d+)/)[1]));
+    const slides=[];
+    for(const name of names){const xml=await zip.file(name).async('text');const doc=new DOMParser().parseFromString(xml,'application/xml');slides.push([...doc.getElementsByTagName('a:t')].map(n=>n.textContent).join(' '))}
+    extracted=slides.map((s,i)=>'SLIDE '+(i+1)+':\n'+s).join('\n\n');
+   }else throw new Error('Unsupported file type.');
+   if(!extracted.trim())throw new Error('No readable text was found. This may be a scanned or image-only file.');
+   parts.push('FILE: '+file.name+'\n'+extracted.slice(0,50000));
+  }catch(err){parts.push('FILE: '+file.name+'\n[Could not extract: '+(err?.message||String(err))+']')}
+ }
+ const combined=parts.join('\n\n---\n\n').slice(0,100000);
+ $('#eaiInput').value=($('#eaiInput').value?$('#eaiInput').value+'\n\n':'')+'[Uploaded document content for analysis]\n'+combined+'\n\n[End uploaded document content]\n\nPlease analyse the uploaded content and answer my next instruction.';
+ statusEl.textContent=files.length+' file(s) processed. Extracted text added to your prompt. Press Send to analyse.';
+ $('#eaiInput').focus();event.target.value='';
 }
 function status(t){$('#eaiStatus').textContent=t}
 function addMsg(role,content){const d=document.createElement('div');d.className='eai-msg '+role;d.textContent=content;$('#eaiMessages').appendChild(d);$('#eaiMessages').scrollTop=$('#eaiMessages').scrollHeight;return d}
