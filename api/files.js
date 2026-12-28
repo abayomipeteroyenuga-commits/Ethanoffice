@@ -19,14 +19,14 @@ function getJwks() {
   return jwks;
 }
 async function authenticatedUser(req) {
-  const match = /^Bearer\\s+(.+)$/i.exec(req.headers.authorization || '');
+  const match = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || '');
   if (!match) return null;
   const options = process.env.NEON_AUTH_BASE_URL ? { issuer: new URL(process.env.NEON_AUTH_BASE_URL).origin } : {};
   const { payload } = await jwtVerify(match[1], getJwks(), options);
   return payload.sub ? String(payload.sub) : null;
 }
 function cleanName(value) {
-  const name = String(value || 'untitled-file').replace(/[\\/\\\\\\u0000-\\u001f\\u007f]/g, '_').trim().slice(0, 180);
+  const name = String(value || 'untitled-file').replace(/[\/\\\u0000-\u001f\u007f]/g, '_').trim().slice(0, 180);
   return name || 'untitled-file';
 }
 function sendError(res, status, error) { return res.status(status).json({ error }); }
