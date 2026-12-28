@@ -1,4 +1,4 @@
-/* Ethan Excel Professional v23 */
+/* Ethan Excel Professional v24 */
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -11,7 +11,7 @@ const addr=(r,c)=>letters[c]+(r+1);
 function ensure(b){
  if(!b)return;
  if(!Array.isArray(b.worksheets)||!b.worksheets.length){b.worksheets=[{id:'ws-'+Date.now(),name:'Sheet1',grid:b.grid||[],styles:b.styles||{},formats:{},rules:[]}];b.activeWorksheetId=b.worksheets[0].id}
- const w=b.worksheets.find(x=>x.id===b.activeWorksheetId)||b.worksheets[0];b.activeWorksheetId=w.id;b.grid=w.grid||b.grid;b.styles=w.styles||{};b.formats=w.formats||{};b.rules=w.rules||[];
+ const w=b.worksheets.find(x=>x.id===b.activeWorksheetId)||b.worksheets[0];b.activeWorksheetId=w.id;b.grid=w.grid||b.grid;b.grid=Array.from({length:60},(_,r)=>{const row=Array.isArray(b.grid[r])?b.grid[r]:[];return Array.from({length:20},(_,c)=>row[c]??'')});w.grid=b.grid;w.styles=w.styles||{};w.formats=w.formats||{};w.rules=w.rules||[];b.styles=w.styles;b.formats=w.formats;b.rules=w.rules;
 }
 function persist(){const b=book();if(!b)return;ensure(b);const w=b.worksheets.find(x=>x.id===b.activeWorksheetId);Object.assign(w,{grid:b.grid,styles:b.styles,formats:b.formats,rules:b.rules});b.updated=Date.now();window.ethanSave()}
 function renderTabs(){
