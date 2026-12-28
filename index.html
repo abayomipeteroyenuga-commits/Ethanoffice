@@ -51,7 +51,7 @@
   <div class="wordRibbon">
     <div class="wordRibbonPanel active" data-wordpanel=file>
       <div class=ribbonGroup><b>Document</b><button onclick="newWord()">New</button><button onclick="saveWord()">Save</button><button onclick="wordSaveCopy()">Save a Copy</button></div>
-      <div class=ribbonGroup><b>Open / Import</b><label class=ribbonBtn>Import Text/HTML<input id=wordImport type=file accept=".txt,.html,.htm,text/plain,text/html" hidden onchange="wordImportFile(event)"></label></div>
+      <div class=ribbonGroup><b>Open / Import</b><label class=ribbonBtn>Import DOCX / Text / HTML<input id=wordImport type=file accept=".docx,.txt,.html,.htm,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/html" hidden onchange="wordImportFile(event)"></label></div>
       <div class=ribbonGroup><b>Export</b><button onclick="downloadWord()">Download Ethan Office .doc</button><button onclick="printWord()">Print / PDF</button></div>
     </div>
     <div class="wordRibbonPanel" data-wordpanel=home>
