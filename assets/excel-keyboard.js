@@ -51,17 +51,17 @@
   function copy(cut){
     const b=selectedRange(), rows=[];
     for(let r=b.top;r<=b.bottom;r++){
-      const row=[];for(let c=b.left;c<=b.right;c++)row.push(cell(r,c)?.innerText||'');
+      const row=[];for(let c=b.left;c<=b.right;c++)row.push(window.ethanGetCellValue?.(r,c)??cell(r,c)?.innerText??'');
       rows.push(row);
     }
     clipboard=rows.map(x=>x.join('\t')).join('\n');
     try{navigator.clipboard?.writeText(clipboard).catch(()=>{});}catch(_){}
-    if(cut){for(let r=b.top;r<=b.bottom;r++)for(let c=b.left;c<=b.right;c++){const t=cell(r,c);if(t)t.textContent='';}select(cell(b.top,b.left),false);}
+    if(cut){for(let r=b.top;r<=b.bottom;r++)for(let c=b.left;c<=b.right;c++)window.ethanSetCellValue?.(r,c,'');select(cell(b.top,b.left),false);}
   }
   function paste(value){
     const p=window.getXlCell?.()||{r:0,c:0};
     String(value||'').replace(/\r/g,'').replace(/\n$/,'').split('\n').forEach((line,ri)=>
-      line.split('\t').forEach((v,ci)=>{const t=cell(p.r+ri,p.c+ci);if(t)t.textContent=v;}));
+      line.split('\t').forEach((v,ci)=>{const r=p.r+ri,c=p.c+ci;if(cell(r,c))window.ethanSetCellValue?.(r,c,v);}));
     select(cell(p.r,p.c),false);
   }
   document.addEventListener('focusin',e=>{
@@ -80,7 +80,7 @@
     }
     if(k==='Delete'||k==='Backspace'){
       stop();const b=selectedRange();
-      for(let y=b.top;y<=b.bottom;y++)for(let x=b.left;x<=b.right;x++){const t=cell(y,x);if(t)t.textContent='';}
+      for(let y=b.top;y<=b.bottom;y++)for(let x=b.left;x<=b.right;x++)window.ethanSetCellValue?.(y,x,'');
       select(cell(r,c),false);return;
     }
     if(mod&&k.toLowerCase()==='a'){stop();const z=bounds();anchor={r:0,c:0};edge={r:z.rows-1,c:z.cols-1};paint();return;}
