@@ -108,6 +108,40 @@ const oldDraw=window.drawGrid;window.drawGrid=function(b){oldDraw(b);install()};
 const oldOpen=window.openSheet;window.openSheet=function(id){oldOpen(id);install()};
 const oldSave=window.saveSheet;window.saveSheet=function(){oldSave();persist()};
 document.addEventListener('DOMContentLoaded',install);setTimeout(install,0);
+
+/* v27: practical number formats and reliable validation event delegation. */
+window.ethanApplyNumberFormat=(kind)=>{
+ const b=book();if(!b)return;ensure(b);b.formats=b.formats||{};
+ const formats={general:null,number:'number',currency:'currency',percent:'percent',date:'date',accounting:'accounting'};
+ if(!(kind in formats))return;
+ selected().forEach(p=>{const k=p.r+','+p.c;if(formats[kind]===null)delete b.formats[k];else b.formats[k]=formats[kind]});
+ persist();window.drawGrid(b);toast(kind==='general'?'General format applied':kind+' format applied')
+};
+window.ethanCellFormat=(kind)=>{
+ if(['currency','percent'].includes(kind))return window.ethanApplyNumberFormat(kind);
+ const b=book();if(!b)return;ensure(b);b.styles=b.styles||{};
+ selected().forEach(p=>{const k=p.r+','+p.c;if(kind==='clear'){delete b.styles[k];delete b.formats?.[k];return}const cl='eo-'+kind,old=(b.styles[k]||'').split(/\\s+/).filter(Boolean).filter(x=>x!==cl);old.push(cl);b.styles[k]=old.join(' ')});
+ persist();window.drawGrid(b)
+};
+function formatExcelValue(raw,kind){
+ if(raw==null||raw==='')return '';
+ if(typeof raw==='string'&&raw.startsWith('='))raw=window.displayCell(raw,book()?.grid);
+ if(kind==='date'){
+  const d=raw instanceof Date?raw:new Date(raw);
+  return Number.isNaN(d.getTime())?String(raw):d.toLocaleDateString(undefined,{year:'numeric',month:'2-digit',day:'2-digit'});
+ }
+ const n=typeof raw==='number'?raw:(String(raw).trim()===''?NaN:Number(String(raw).replace(/,/g,'')));
+ if(!Number.isFinite(n))return String(raw);
+ if(kind==='currency'||kind==='accounting')return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+ if(kind==='percent')return new Intl.NumberFormat('en-NG',{style:'percent',minimumFractionDigits:0,maximumFractionDigits:2}).format(n);
+ if(kind==='number')return new Intl.NumberFormat('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+ return String(raw);
+}
+const priorDrawFormats=window.drawGrid;
+window.drawGrid=function(b){priorDrawFormats(b);if(!b)return;const grid=$('#sheetGrid');if(!grid)return;grid.querySelectorAll('td[data-r][data-c]').forEach(td=>{const k=td.dataset.r+','+td.dataset.c,kind=b.formats?.[k];if(kind){td.dataset.numberFormat=kind;td.textContent=formatExcelValue(b.grid?.[+td.dataset.r]?.[+td.dataset.c]??'',kind);td.title=(td.title?td.title+' · ':'')+'Number format: '+kind}})};
+document.addEventListener('focusin',e=>{const td=e.target.closest?.('#sheetGrid td[data-r][data-c]');if(!td)return;const b=book(),k=td.dataset.r+','+td.dataset.c;if(b?.formats?.[k]){td.textContent=String(b.grid?.[+td.dataset.r]?.[+td.dataset.c]??'');td.dataset.raw=td.textContent}});
+document.addEventListener('focusout',e=>{const td=e.target.closest?.('#sheetGrid td[data-r][data-c]');if(!td)return;const b=book();if(!b)return;const k=td.dataset.r+','+td.dataset.c;if(b.formats?.[k]&&td.dataset.raw!==undefined){b.grid[+td.dataset.r][+td.dataset.c]=String(td.dataset.raw).trim();delete td.dataset.raw;persist();setTimeout(()=>window.drawGrid(b),0)}},true);
+
 const timer=setInterval(()=>{const b=book();if(b&&!$('#sheetWorkspace')?.classList.contains('hidden'))persist()},20000);
 try{const v=$('.versionPill');if(v)v.textContent='Executive Suite v23'}catch{}
 })();
