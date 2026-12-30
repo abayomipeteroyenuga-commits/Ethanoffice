@@ -142,6 +142,45 @@ window.drawGrid=function(b){priorDrawFormats(b);if(!b)return;const grid=$('#shee
 document.addEventListener('focusin',e=>{const td=e.target.closest?.('#sheetGrid td[data-r][data-c]');if(!td)return;const b=book(),k=td.dataset.r+','+td.dataset.c;if(b?.formats?.[k]){td.textContent=String(b.grid?.[+td.dataset.r]?.[+td.dataset.c]??'');td.dataset.raw=td.textContent}});
 document.addEventListener('focusout',e=>{const td=e.target.closest?.('#sheetGrid td[data-r][data-c]');if(!td)return;const b=book();if(!b)return;const k=td.dataset.r+','+td.dataset.c;if(b.formats?.[k]&&td.dataset.raw!==undefined){b.grid[+td.dataset.r][+td.dataset.c]=String(td.dataset.raw).trim();delete td.dataset.raw;persist();setTimeout(()=>window.drawGrid(b),0)}},true);
 
+
+/* v28: worksheet search and replace tools. */
+let ethanFindState={term:'',matches:[],index:-1};
+window.ethanFindNext=()=>{
+ const b=book();if(!b)return;
+ const term=prompt('Find in this worksheet','');if(term===null||!term)return;
+ const needle=term.toLocaleLowerCase(),matches=[];
+ for(let r=0;r<60;r++)for(let col=0;col<20;col++){
+  const value=String(b.grid?.[r]?.[col]??'');
+  if(value.toLocaleLowerCase().includes(needle))matches.push({r,c:col,value});
+ }
+ if(!matches.length){ethanFindState={term,matches:[],index:-1};return toast('No matches found')}
+ ethanFindState={term,matches,index:0};
+ const p=matches[0],td=$('#sheetGrid td[data-r="'+p.r+'"][data-c="'+p.c+'"]');
+ if(td){td.scrollIntoView({block:'center',inline:'center'});td.click();td.focus()}
+ toast('Match 1 of '+matches.length+' · '+addr(p.r,p.c));
+};
+window.ethanFindNextMatch=()=>{
+ const s=ethanFindState;if(!s.matches.length)return window.ethanFindNext();
+ s.index=(s.index+1)%s.matches.length;const p=s.matches[s.index],td=$('#sheetGrid td[data-r="'+p.r+'"][data-c="'+p.c+'"]');
+ if(td){td.scrollIntoView({block:'center',inline:'center'});td.click();td.focus()}
+ toast('Match '+(s.index+1)+' of '+s.matches.length+' · '+addr(p.r,p.c))
+};
+window.ethanReplaceAll=()=>{
+ const b=book();if(!b)return;ensure(b);
+ const term=prompt('Find what?','');if(term===null||!term)return;
+ const replacement=prompt('Replace with?','');if(replacement===null)return;
+ const needle=term.toLocaleLowerCase();let count=0;
+ for(let r=0;r<60;r++)for(let col=0;col<20;col++){
+  const value=b.grid?.[r]?.[col];if(value===undefined||value===null)continue;
+  const raw=String(value);if(!raw.toLocaleLowerCase().includes(needle))continue;
+  const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,'\\const timer=setInterval(()=>{');
+  const updated=raw.replace(new RegExp(escaped,'gi'),()=>replacement);
+  if(updated!==raw){b.grid[r][col]=updated;count++}
+ }
+ if(!count)return toast('No matching cells found');
+ persist();window.drawGrid(b);toast('Replaced text in '+count+' cell(s)')
+};
+
 const timer=setInterval(()=>{const b=book();if(b&&!$('#sheetWorkspace')?.classList.contains('hidden'))persist()},20000);
 try{const v=$('.versionPill');if(v)v.textContent='Executive Suite v23'}catch{}
 })();
